@@ -1,5 +1,7 @@
 import e from 'express';
 import User from '../../models/User.js';
+import Project from '../../models/Project.js';
+import Task from '../../models/Task.js';
 import { signToken, authMiddleware } from '../../utils/auth.js';
 
 const router = e.Router();
@@ -118,6 +120,33 @@ router.put('/me', authMiddleware, async (req, res) => {
       return res.status(400).json({ message: 'Username or email is already in use' });
     }
     res.status(400).json({ message: 'Could not update user', details: err.message });
+  }
+});
+
+router.delete('/me', authMiddleware, async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id);
+
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    // find this user's lists so we can delete the restaurants inside them first
+    const projects = await Project.find({ owner: user._id });
+
+    const projectIds = [];
+    for (const project of projects) {
+      projectIds.push(project._id);
+    }
+
+    await Task.deleteMany({ project: { $in: projectIds } });
+    await Project.deleteMany({ owner: user._id });
+    await user.deleteOne();
+
+    res.json({ message: 'Account deleted' });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Could not delete account' });
   }
 });
 
