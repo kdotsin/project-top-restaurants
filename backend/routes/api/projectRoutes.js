@@ -97,6 +97,8 @@ router.delete('/:projectId', async (req, res) => {
     const project = await findOwnedProject(req, res);
     if (!project) return;
 
+    // delete the list's restaurants first so none are left without a list
+    await Task.deleteMany({ project: project._id });
     await project.deleteOne();
     res.json({ message: 'List deleted' });
   } catch (err) {
