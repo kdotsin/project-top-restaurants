@@ -81,4 +81,71 @@ router.delete('/:taskId', async (req, res) => {
   }
 });
 
+router.post('/:taskId/notes', async (req, res) => {
+  try {
+    const task = await findOwnedTask(req, res);
+    if (!task) return;
+
+    const { text } = req.body;
+
+    task.notes.push({ text });
+    await task.save();
+
+    res.status(201).json(task);
+  } catch (err) {
+    res.status(400).json({ message: 'Could not add note', details: err.message });
+  }
+});
+
+router.put('/:taskId/notes/:noteId', async (req, res) => {
+  try {
+    const task = await findOwnedTask(req, res);
+    if (!task) return;
+
+    const noteId = req.params.noteId;
+    let note = null;
+    if (mongoose.isValidObjectId(noteId)) {
+      note = task.notes.id(noteId);
+    }
+
+    if (!note) {
+      return res.status(404).json({ message: 'Note not found' });
+    }
+
+    const { text } = req.body;
+    note.text = text;
+
+    await task.save();
+    res.json(task);
+  } catch (err) {
+    res.status(400).json({ message: 'Could not update note', details: err.message });
+  }
+});
+
+router.delete('/:taskId/notes/:noteId', async (req, res) => {
+  try {
+    const task = await findOwnedTask(req, res);
+    if (!task) return;
+
+    const noteId = req.params.noteId;
+    let note = null;
+    if (mongoose.isValidObjectId(noteId)) {
+      note = task.notes.id(noteId);
+    }
+
+    if (!note) {
+      return res.status(404).json({ message: 'Note not found' });
+    }
+
+    // removes the note from the array, save() writes the change to the database
+    note.deleteOne();
+    await task.save();
+
+    res.json(task);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Could not delete note' });
+  }
+});
+
 export default router;
