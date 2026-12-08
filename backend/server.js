@@ -9,6 +9,14 @@ const PORT = process.env.PORT || 3000;
 app.use(e.urlencoded({ extended: true }));
 app.use(e.json());
 
+// Express 5 leaves req.body undefined when no JSON is sent, so routes would crash on destructuring
+app.use((req, res, next) => {
+  if (!req.body) {
+    req.body = {};
+  }
+  next();
+});
+
 app.use(router);
 
 async function startServer() {
