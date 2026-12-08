@@ -54,11 +54,18 @@ router.put('/:taskId', async (req, res) => {
     const task = await findOwnedTask(req, res);
     if (!task) return;
 
-    // only the name can be changed for now, never the project it belongs to
-    const { name } = req.body;
+    // only the name and rating can be changed, never the project it belongs to
+    const { name, rating } = req.body;
 
     if (name !== undefined) {
       task.name = name;
+    }
+
+    // sending null removes the rating
+    if (rating === null) {
+      task.rating = undefined;
+    } else if (rating !== undefined) {
+      task.rating = rating;
     }
 
     await task.save();

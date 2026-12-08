@@ -20,6 +20,16 @@ const taskSchema = new Schema({
     ref: 'Project',
     required: true,
   },
+  // the user's own rating, optional
+  rating: {
+    type: Number,
+    min: 1,
+    max: 5,
+    validate: {
+      validator: Number.isInteger,
+      message: 'Rating must be a whole number from 1 to 5',
+    },
+  },
   notes: [noteSchema],
 }, { timestamps: true });
 
