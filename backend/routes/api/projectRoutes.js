@@ -1,6 +1,7 @@
 import e from 'express';
 import mongoose from 'mongoose';
 import Project from '../../models/Project.js';
+import Task from '../../models/Task.js';
 import { authMiddleware } from '../../utils/auth.js';
 
 const router = e.Router();
@@ -101,6 +102,39 @@ router.delete('/:projectId', async (req, res) => {
   } catch (err) {
     console.error(err);
     res.status(500).json({ message: 'Could not delete list' });
+  }
+});
+
+router.get('/:projectId/tasks', async (req, res) => {
+  try {
+    // checking the list's owner is what protects the restaurants inside it
+    const project = await findOwnedProject(req, res);
+    if (!project) return;
+
+    const tasks = await Task.find({ project: project._id }).sort({ createdAt: -1 });
+    res.json(tasks);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Could not get restaurants' });
+  }
+});
+
+router.post('/:projectId/tasks', async (req, res) => {
+  try {
+    const project = await findOwnedProject(req, res);
+    if (!project) return;
+
+    const { name } = req.body;
+
+    // project comes from the checked url, never from the request body
+    const task = await Task.create({
+      name,
+      project: project._id,
+    });
+
+    res.status(201).json(task);
+  } catch (err) {
+    res.status(400).json({ message: 'Could not add restaurant', details: err.message });
   }
 });
 
