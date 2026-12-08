@@ -126,11 +126,22 @@ router.post('/:projectId/tasks', async (req, res) => {
     const project = await findOwnedProject(req, res);
     if (!project) return;
 
-    const { name } = req.body;
+    const { name, placeId, address, lat, lon } = req.body;
+
+    // a placeId means it was saved from search, otherwise it was typed in by hand
+    let source = 'manual';
+    if (placeId) {
+      source = 'geoapify';
+    }
 
     // project comes from the checked url, never from the request body
     const task = await Task.create({
       name,
+      placeId,
+      address,
+      lat,
+      lon,
+      source,
       project: project._id,
     });
 

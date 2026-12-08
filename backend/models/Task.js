@@ -20,6 +20,26 @@ const taskSchema = new Schema({
     ref: 'Project',
     required: true,
   },
+  // where the restaurant came from: typed in by hand or saved from search
+  source: {
+    type: String,
+    enum: ['manual', 'geoapify'],
+    default: 'manual',
+  },
+  // these come from the Geoapify search result
+  placeId: {
+    type: String,
+  },
+  address: {
+    type: String,
+    trim: true,
+  },
+  lat: {
+    type: Number,
+  },
+  lon: {
+    type: Number,
+  },
   // the user's own rating, optional
   rating: {
     type: Number,
