@@ -1,4 +1,5 @@
 import e from 'express';
+import mongoose from 'mongoose';
 import Project from '../../models/Project.js';
 import { authMiddleware } from '../../utils/auth.js';
 
@@ -6,6 +7,27 @@ const router = e.Router();
 
 // every project route needs a logged in user
 router.use(authMiddleware);
+
+// finds a project only if this user owns it, otherwise sends a 404 and returns null
+async function findOwnedProject(req, res) {
+  const projectId = req.params.projectId;
+
+  // a badly formatted id would make findById throw, treat it as not found
+  if (!mongoose.isValidObjectId(projectId)) {
+    res.status(404).json({ message: 'List not found' });
+    return null;
+  }
+
+  const project = await Project.findById(projectId);
+
+  // 404 (not 403) for someone else's list, so we don't reveal that it exists
+  if (!project || project.owner.toString() !== req.user._id) {
+    res.status(404).json({ message: 'List not found' });
+    return null;
+  }
+
+  return project;
+}
 
 router.get('/', async (req, res) => {
   try {
@@ -32,6 +54,53 @@ router.post('/', async (req, res) => {
     res.status(201).json(project);
   } catch (err) {
     res.status(400).json({ message: 'Could not create list', details: err.message });
+  }
+});
+
+router.get('/:projectId', async (req, res) => {
+  try {
+    const project = await findOwnedProject(req, res);
+    if (!project) return;
+
+    res.json(project);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Could not get list' });
+  }
+});
+
+router.put('/:projectId', async (req, res) => {
+  try {
+    const project = await findOwnedProject(req, res);
+    if (!project) return;
+
+    // only update the fields that were sent, and only these two
+    const { name, description } = req.body;
+
+    if (name !== undefined) {
+      project.name = name;
+    }
+    if (description !== undefined) {
+      project.description = description;
+    }
+
+    await project.save();
+    res.json(project);
+  } catch (err) {
+    res.status(400).json({ message: 'Could not update list', details: err.message });
+  }
+});
+
+router.delete('/:projectId', async (req, res) => {
+  try {
+    const project = await findOwnedProject(req, res);
+    if (!project) return;
+
+    await project.deleteOne();
+    res.json({ message: 'List deleted' });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Could not delete list' });
   }
 });
 
