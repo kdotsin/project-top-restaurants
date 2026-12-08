@@ -53,6 +53,13 @@ const taskSchema = new Schema({
   notes: [noteSchema],
 }, { timestamps: true });
 
+// the same restaurant can't be saved twice in one list.
+// only applies to tasks that have a placeId, so typed-in restaurants are not affected
+taskSchema.index(
+  { project: 1, placeId: 1 },
+  { unique: true, partialFilterExpression: { placeId: { $type: 'string' } } },
+);
+
 const Task = model('Task', taskSchema);
 
 export default Task;

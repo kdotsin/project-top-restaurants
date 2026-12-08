@@ -126,12 +126,16 @@ router.post('/:projectId/tasks', async (req, res) => {
     const project = await findOwnedProject(req, res);
     if (!project) return;
 
-    const { name, placeId, address, lat, lon } = req.body;
+    const { name, address, lat, lon } = req.body;
+    let placeId = req.body.placeId;
 
     // a placeId means it was saved from search, otherwise it was typed in by hand
     let source = 'manual';
     if (placeId) {
       source = 'geoapify';
+    } else {
+      // don't store an empty placeId, or the duplicate check would treat "" as a real id
+      placeId = undefined;
     }
 
     // project comes from the checked url, never from the request body
@@ -147,6 +151,10 @@ router.post('/:projectId/tasks', async (req, res) => {
 
     res.status(201).json(task);
   } catch (err) {
+    // 11000 is MongoDB's duplicate key error, from the (project, placeId) index
+    if (err.code === 11000) {
+      return res.status(400).json({ message: 'This restaurant is already in this list' });
+    }
     res.status(400).json({ message: 'Could not add restaurant', details: err.message });
   }
 });
