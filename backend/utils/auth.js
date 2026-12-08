@@ -4,15 +4,14 @@ const secret = process.env.JWT_SECRET;
 const expiration = '2h';
 
 export function authMiddleware(req, res, next) {
-  let token = req.body?.token || req.query.token || req.headers.authorization;
- 
-  if (req.headers.authorization) {
-    token = token.split(' ').pop().trim();
-  }
+  // only read the token from the header, a token in the URL ends up in logs and history
+  const header = req.headers.authorization;
 
-  if (!token) {
+  if (!header || !header.startsWith('Bearer ')) {
     return res.status(401).json({ message: 'You must be logged in to do that.' });
   }
+
+  const token = header.split(' ')[1];
 
   try {
     const { data } = jwt.verify(token, secret, { maxAge: expiration });

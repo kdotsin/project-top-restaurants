@@ -1,6 +1,6 @@
 import e from 'express';
 import User from '../../models/User.js';
-import { signToken } from '../../utils/auth.js';
+import { signToken, authMiddleware } from '../../utils/auth.js';
 
 const router = e.Router();
 
@@ -61,6 +61,63 @@ router.post('/login', async (req, res) => {
   } catch (err) {
     console.error(err);
     res.status(500).json({ message: 'Could not log in' });
+  }
+});
+
+// the user id always comes from the token, never from the request
+router.get('/me', authMiddleware, async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id);
+
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    res.json(user);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Could not get user' });
+  }
+});
+
+router.put('/me', authMiddleware, async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id);
+
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    // only update the fields that were sent, and only these three
+    const { username, email, password } = req.body;
+
+    if (username !== undefined) {
+      user.username = username;
+    }
+    if (email !== undefined) {
+      user.email = email;
+    }
+    if (password !== undefined) {
+      user.password = password;
+    }
+
+    // save() (not findByIdAndUpdate) so the pre-save hook hashes a new password
+    await user.save();
+
+    const payload = {
+      _id: user._id,
+      username: user.username,
+      email: user.email,
+    };
+
+    // new token because the old one still has the old username and email inside
+    const token = signToken(user);
+    res.json({ token, user: payload });
+  } catch (err) {
+    if (err.code === 11000) {
+      return res.status(400).json({ message: 'Username or email is already in use' });
+    }
+    res.status(400).json({ message: 'Could not update user', details: err.message });
   }
 });
 
