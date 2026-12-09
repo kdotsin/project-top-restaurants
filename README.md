@@ -6,7 +6,7 @@ Built with Node.js, Express, MongoDB, React, TypeScript, and Tailwind CSS. Resta
 
 ## Live Site
 
-- Frontend: _add your Render static site URL here_
+- Frontend: https://project-top-restaurants-1.onrender.com
 - Backend: https://project-top-restaurants.onrender.com
 
 ## Running Locally
