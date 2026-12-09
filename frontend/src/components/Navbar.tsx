@@ -1,5 +1,6 @@
-import { useState } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { useContext, useState } from "react";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import AuthContext from "../context/AuthContext.ts";
 
 // NavLink tells us if its link is the current page, so we can make it glow
 function linkClass({ isActive }: { isActive: boolean }) {
@@ -10,6 +11,8 @@ function linkClass({ isActive }: { isActive: boolean }) {
 }
 
 export default function Navbar() {
+  const { user, token, logout } = useContext(AuthContext);
+  const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState<boolean>(false);
 
   function toggleMenu() {
@@ -18,6 +21,12 @@ export default function Navbar() {
 
   function closeMenu() {
     setMenuOpen(false);
+  }
+
+  function handleLogout() {
+    logout();
+    closeMenu();
+    navigate("/login");
   }
 
   return (
@@ -38,22 +47,39 @@ export default function Navbar() {
           Menu
         </button>
 
-        <ul className={`${menuOpen ? "flex" : "hidden"} w-full flex-col gap-1 pt-3 md:flex md:w-auto md:flex-row md:pt-0`}>
-          <li>
-            <NavLink to="/" end className={linkClass} onClick={closeMenu}>
-              My Lists
-            </NavLink>
-          </li>
-          <li>
-            <NavLink to="/login" className={linkClass} onClick={closeMenu}>
-              Log In
-            </NavLink>
-          </li>
-          <li>
-            <NavLink to="/register" className={linkClass} onClick={closeMenu}>
-              Register
-            </NavLink>
-          </li>
+        <ul className={`${menuOpen ? "flex" : "hidden"} w-full flex-col gap-1 pt-3 md:flex md:w-auto md:flex-row md:items-center md:pt-0`}>
+          {token && (
+            <>
+              <li>
+                <NavLink to="/" end className={linkClass} onClick={closeMenu}>
+                  My Lists
+                </NavLink>
+              </li>
+              {user && (
+                <li className="px-3 py-2 text-sm text-cyan-100/60">{user.username}</li>
+              )}
+              <li>
+                <button type="button" className="nav-link w-full text-left" onClick={handleLogout}>
+                  Log Out
+                </button>
+              </li>
+            </>
+          )}
+
+          {!token && (
+            <>
+              <li>
+                <NavLink to="/login" className={linkClass} onClick={closeMenu}>
+                  Log In
+                </NavLink>
+              </li>
+              <li>
+                <NavLink to="/register" className={linkClass} onClick={closeMenu}>
+                  Register
+                </NavLink>
+              </li>
+            </>
+          )}
         </ul>
       </nav>
     </header>

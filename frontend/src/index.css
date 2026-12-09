@@ -33,6 +33,22 @@
     @apply block rounded px-3 py-2 font-display text-sm tracking-widest text-cyan-100/70 uppercase transition hover:text-neon;
   }
 
+  .field-label {
+    @apply flex flex-col gap-1 font-display text-xs tracking-widest text-cyan-100/80 uppercase;
+  }
+
+  .input {
+    @apply rounded border border-neon/40 bg-void px-3 py-2 font-sans text-base tracking-normal text-cyan-50 normal-case outline-none focus:border-neon focus:shadow-[0_0_10px_rgb(0_229_255/0.5)];
+  }
+
+  .btn-neon {
+    @apply cursor-pointer rounded border border-neon bg-neon/10 px-4 py-2 font-display text-sm tracking-widest text-neon uppercase transition hover:bg-neon/20 hover:shadow-[0_0_14px_rgb(0_229_255/0.6)] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .error-text {
+    @apply rounded border border-ember/60 bg-ember/10 px-3 py-2 text-sm text-ember;
+  }
+
   .nav-link-active {
     @apply text-neon text-shadow-[0_0_8px_rgb(0_229_255/0.8)];
   }
