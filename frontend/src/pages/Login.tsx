@@ -1,11 +1,11 @@
 import React, { useContext, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import api, { getErrorMessage } from "../api.ts";
 import AuthContext from "../context/AuthContext.ts";
 import type { AuthResponse } from "../types/types.ts";
 
 export default function Login() {
-  const { login } = useContext(AuthContext);
+  const { login, token } = useContext(AuthContext);
   const navigate = useNavigate();
 
   const [form, setForm] = useState({ email: "", password: "" });
@@ -30,6 +30,11 @@ export default function Login() {
     } finally {
       setLoading(false);
     }
+  }
+
+  // already logged in, no need to see this page
+  if (token) {
+    return <Navigate to="/" replace />;
   }
 
   return (
