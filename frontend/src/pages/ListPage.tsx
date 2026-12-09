@@ -2,8 +2,10 @@ import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import api, { getErrorMessage } from "../api.ts";
 import useFetch from "../hooks/useFetch.ts";
-import type { Project } from "../types/types.ts";
+import type { Project, Task } from "../types/types.ts";
 import EditListForm from "../components/EditListForm.tsx";
+import RestaurantSearch from "../components/RestaurantSearch.tsx";
+import RestaurantCard from "../components/RestaurantCard.tsx";
 
 export default function ListPage() {
   // the list id comes from the url, /lists/:projectId
@@ -12,9 +14,38 @@ export default function ListPage() {
 
   const { data: project, loading, error, setData } = useFetch<Project>(`/projects/${projectId}`);
 
+  const {
+    data: tasks,
+    loading: tasksLoading,
+    error: tasksError,
+    setData: setTasks,
+  } = useFetch<Task[]>(`/projects/${projectId}/tasks`);
+
   const [editing, setEditing] = useState<boolean>(false);
   const [deleting, setDeleting] = useState<boolean>(false);
   const [deleteError, setDeleteError] = useState<string>("");
+
+  let currentTasks: Task[] = [];
+  if (tasks) {
+    currentTasks = tasks;
+  }
+
+  // the search uses these to show "Saved" instead of a Save button
+  const savedPlaceIds: string[] = [];
+  for (const task of currentTasks) {
+    if (task.placeId) {
+      savedPlaceIds.push(task.placeId);
+    }
+  }
+
+  function addTask(task: Task) {
+    setTasks([task, ...currentTasks]);
+  }
+
+  function removeTask(taskId: string) {
+    const remaining = currentTasks.filter((task) => task._id !== taskId);
+    setTasks(remaining);
+  }
 
   function handleSaved(updated: Project) {
     setData(updated);
@@ -79,6 +110,26 @@ export default function ListPage() {
 
         {deleteError && <p className="error-text mt-4" role="alert">{deleteError}</p>}
       </div>
+
+      <RestaurantSearch projectId={project._id} savedPlaceIds={savedPlaceIds} onSaved={addTask} />
+
+      <h2 className="neon-title text-lg">Restaurants</h2>
+
+      {tasksLoading && <p className="muted">Loading restaurants...</p>}
+
+      {tasksError && <p className="error-text" role="alert">{tasksError}</p>}
+
+      {!tasksLoading && !tasksError && currentTasks.length === 0 && (
+        <p className="panel muted p-6 text-center">No restaurants yet. Search above to add some.</p>
+      )}
+
+      {currentTasks.length > 0 && (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {currentTasks.map((task) => (
+            <RestaurantCard key={task._id} task={task} onRemoved={removeTask} />
+          ))}
+        </div>
+      )}
     </section>
   );
 }
