@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+/* Tron-style colors and fonts, used as classes like bg-void, text-neon, border-ember */
+@theme {
+  --color-void: #05070d;
+  --color-panel: #0a1119;
+  --color-neon: #00e5ff;
+  --color-ember: #ff6a00;
+  --font-display: "Orbitron", ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply min-h-dvh bg-void text-cyan-50 antialiased;
+    /* faint cyan grid lines behind the whole page */
+    background-image:
+      linear-gradient(rgb(0 229 255 / 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(0 229 255 / 0.06) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+}
+
+@layer components {
+  .panel {
+    @apply rounded-md border border-neon/40 bg-panel/90 shadow-[0_0_16px_rgb(0_229_255/0.2)];
+  }
+
+  .neon-title {
+    @apply font-display font-bold tracking-[0.2em] text-neon uppercase text-shadow-[0_0_10px_rgb(0_229_255/0.7)];
+  }
+
+  .nav-link {
+    @apply block rounded px-3 py-2 font-display text-sm tracking-widest text-cyan-100/70 uppercase transition hover:text-neon;
+  }
+
+  .nav-link-active {
+    @apply text-neon text-shadow-[0_0_8px_rgb(0_229_255/0.8)];
+  }
+}
