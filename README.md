@@ -4,7 +4,7 @@ A web app for saving restaurants in New York City into your own lists. Log in, c
 
 - **Backend:** Node.js, Express, MongoDB (Mongoose), JWT login, bcrypt password hashing
 - **Frontend:** React, TypeScript, Vite, react-router-dom, axios, Tailwind CSS
-- **Restaurant data:** [Geoapify Places API](https://www.geoapify.com/places-api/), built on OpenStreetMap
+- **Restaurant data:** [Geoapify Geocoding (autocomplete) API](https://www.geoapify.com/geocoding-api/), built on OpenStreetMap
 
 In the code, a list is a **Project** and a restaurant is a **Task**.
 

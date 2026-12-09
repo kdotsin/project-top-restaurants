@@ -61,7 +61,7 @@ export default function RestaurantSearch({
       <form className="flex flex-col gap-3 sm:flex-row" onSubmit={handleSubmit}>
         <input
           className="input flex-1"
-          placeholder="Search by name, like Katz or pizza"
+          placeholder="Search by name, like Joe's Pizza or Katz's"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           aria-label="Restaurant name"

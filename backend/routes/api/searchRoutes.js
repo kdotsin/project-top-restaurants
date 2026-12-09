@@ -15,17 +15,18 @@ router.get('/', async (req, res) => {
     return res.status(400).json({ message: 'Type a restaurant name to search' });
   }
 
-  // "catering" instead of "catering.restaurant" because name matching works much better with it
+  // the autocomplete API answers in about 1 second, the Places API name search took about 15
   const params = new URLSearchParams({
-    categories: 'catering',
-    name: q.trim(),
+    text: q.trim(),
+    type: 'amenity',
     filter: NYC_AREA,
     limit: '20',
+    format: 'json',
     apiKey: process.env.GEOAPIFY_API_KEY,
   });
 
   try {
-    const response = await fetch(`https://api.geoapify.com/v2/places?${params}`);
+    const response = await fetch(`https://api.geoapify.com/v1/geocode/autocomplete?${params}`);
 
     if (!response.ok) {
       // log the details on the server, but never send them (or the key) to the client
@@ -37,10 +38,11 @@ router.get('/', async (req, res) => {
 
     // only send the client the fields we use
     const results = [];
-    for (const feature of data.features) {
-      const place = feature.properties;
+    for (const place of data.results) {
+      // autocomplete also finds schools, hospitals, and parks, keep only places to eat and drink
+      const isFood = typeof place.category === 'string' && place.category.startsWith('catering');
 
-      if (!place.name) {
+      if (!isFood || !place.name) {
         continue;
       }
 
