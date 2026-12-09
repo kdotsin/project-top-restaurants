@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import api, { getErrorMessage } from "../api.ts";
 import type { Task } from "../types/types.ts";
+import RatingStars from "./RatingStars.tsx";
 
 export default function RestaurantCard({ task, onRemoved }: { task: Task; onRemoved: (taskId: string) => void }) {
   const [removing, setRemoving] = useState<boolean>(false);
@@ -31,6 +32,8 @@ export default function RestaurantCard({ task, onRemoved }: { task: Task; onRemo
         </Link>
         {task.address && <p className="muted mt-1 text-sm break-words">{task.address}</p>}
       </div>
+
+      <RatingStars rating={task.rating} />
 
       {error && <p className="error-text" role="alert">{error}</p>}
 

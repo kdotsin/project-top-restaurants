@@ -9,6 +9,7 @@ import Login from "./pages/Login.tsx";
 import Register from "./pages/Register.tsx";
 import Dashboard from "./pages/Dashboard.tsx";
 import ListPage from "./pages/ListPage.tsx";
+import RestaurantPage from "./pages/RestaurantPage.tsx";
 
 function App() {
   // start with the token saved from last time, if there is one
@@ -47,6 +48,7 @@ function App() {
           <Route path="/register" element={<Register />} />
           <Route path="/" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
           <Route path="/lists/:projectId" element={<ProtectedRoute><ListPage /></ProtectedRoute>} />
+          <Route path="/restaurants/:taskId" element={<ProtectedRoute><RestaurantPage /></ProtectedRoute>} />
           {/* any unknown address goes back to the dashboard */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
