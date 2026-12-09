@@ -45,6 +45,18 @@
     @apply cursor-pointer rounded border border-neon bg-neon/10 px-4 py-2 font-display text-sm tracking-widest text-neon uppercase transition hover:bg-neon/20 hover:shadow-[0_0_14px_rgb(0_229_255/0.6)] disabled:cursor-not-allowed disabled:opacity-50;
   }
 
+  .btn-danger {
+    @apply cursor-pointer rounded border border-ember bg-ember/10 px-4 py-2 font-display text-sm tracking-widest text-ember uppercase transition hover:bg-ember/20 hover:shadow-[0_0_14px_rgb(255_106_0/0.6)] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .card {
+    @apply block rounded-md border border-neon/30 bg-panel/90 p-4 transition hover:border-neon hover:shadow-[0_0_16px_rgb(0_229_255/0.35)];
+  }
+
+  .muted {
+    @apply text-cyan-100/70;
+  }
+
   .error-text {
     @apply rounded border border-ember/60 bg-ember/10 px-3 py-2 text-sm text-ember;
   }
