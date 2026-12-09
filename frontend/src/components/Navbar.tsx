@@ -55,9 +55,11 @@ export default function Navbar() {
                   My Lists
                 </NavLink>
               </li>
-              {user && (
-                <li className="px-3 py-2 text-sm text-cyan-100/60">{user.username}</li>
-              )}
+              <li>
+                <NavLink to="/account" className={linkClass} onClick={closeMenu}>
+                  {user ? user.username : "Account"}
+                </NavLink>
+              </li>
               <li>
                 <button type="button" className="nav-link w-full text-left" onClick={handleLogout}>
                   Log Out
