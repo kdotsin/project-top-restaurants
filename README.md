@@ -58,6 +58,21 @@ Open the address Vite prints (usually http://localhost:5173). Keep the backend r
 
 Don't open `index.html` with VS Code Live Server. The app has to run through Vite.
 
+## Live site
+
+- Frontend: _add your Render static site URL here_
+- Backend: _add your Render web service URL here_
+
+The free Render backend goes to sleep after 15 minutes without visits, so the first request after that can take up to a minute.
+
+## Deploying to Render
+
+**Backend (Web Service):** root directory `backend`, build command `npm install`, start command `npm start`. Environment variables: `MONGO_URI`, `JWT_SECRET`, `GEOAPIFY_API_KEY`, and `CLIENT_URL` (the frontend's Render URL, so the backend accepts requests from it). Render sets `PORT` itself.
+
+**Frontend (Static Site):** root directory `frontend`, build command `npm install && npm run build`, publish directory `dist`. Environment variable: `VITE_API_URL` = the backend's Render URL followed by `/api`. Add a rewrite rule from `/*` to `/index.html` so refreshing a page like `/lists/123` works.
+
+**MongoDB Atlas:** under Network Access, allow the addresses Render connects from (see the note in Render's dashboard), or `0.0.0.0/0`.
+
 ## API
 
 Every route except register and login needs an `Authorization: Bearer <token>` header. A user can only see and change their own data. Anyone else's list, restaurant, or note returns 404.

@@ -1,7 +1,14 @@
 import axios from "axios";
 
-// every call to our backend goes through this, the vite proxy sends /api to the server
-const api = axios.create({ baseURL: "/api" });
+// on Render VITE_API_URL is the backend's address. Locally it isn't set,
+// so we use /api and the vite proxy sends it to the backend
+let baseURL = "/api";
+if (import.meta.env.VITE_API_URL) {
+  baseURL = import.meta.env.VITE_API_URL;
+}
+
+// every call to our backend goes through this
+const api = axios.create({ baseURL });
 
 // attach the saved token to every request, so pages don't have to remember to
 api.interceptors.request.use((config) => {

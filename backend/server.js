@@ -2,10 +2,12 @@ import 'dotenv/config';
 import e from 'express';
 import connectDb from './config/connection.js';
 import router from './routes/index.js';
+import { corsMiddleware } from './utils/cors.js';
 
 const app = e();
 const PORT = process.env.PORT || 3000;
 
+app.use(corsMiddleware);
 app.use(e.urlencoded({ extended: true }));
 app.use(e.json());
 
